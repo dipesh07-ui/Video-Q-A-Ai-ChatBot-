@@ -38,11 +38,14 @@ def convert_to_wav(input_path :str ) -> str:
 def chunk_audio(wav_path: str , chunk_minutes: int = 10) -> list:
     audio = AudioSegment.from_wav(wav_path)
     chunk_ms = chunk_minutes * 60 * 1000  # Convert minutes to milliseconds
+    base_name = os.path.splitext(os.path.basename(wav_path))[0]
     chunks = []
     for i , start in enumerate(range(0, len(audio), chunk_ms)):
         chunk = audio[start:start + chunk_ms]
-        chunk_path = f"{wav_path}_chunk_{i}.wav"
-        chunk.export(chunk_path, format="wav")
+        # chunk_path = f"{wav_path}_chunk_{i}.wav"
+        # chunk.export(chunk_path, format="wav")
+        chunk_path = os.path.join(f"{base_name}_chunk_{i}.mp3")
+        chunk.export(chunk_path, format="mp3", bitrate="64k")
         chunks.append(chunk_path)
     return chunks
 
@@ -57,4 +60,13 @@ def process_input(source: str) -> list:
     chunks = chunk_audio(wav_path)
     return chunks
 
+
+def cleanup_chunks(chunks: list[str]) -> None:
+    """Delete temp chunk files after transcription is done."""
+    for path in chunks:
+        try:
+            os.remove(path)
+        except FileNotFoundError:
+            pass
+    print(f"Cleaned up {len(chunks)} chunk file(s).")
 

@@ -1,65 +1,46 @@
-from dotenv import load_dotenv
-from groq import Groq
-from faster_whisper import WhisperModel
 import os
-from pydub import AudioSegment
 import requests
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dotenv import load_dotenv
 load_dotenv()
 
-WHISPER_MODEL = os.getenv("WHISPER_MODEL", "large-v3-turbo")  
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
-
-_model = None
-
-def load_model():
-    global _model
-    if _model is None:
-      print(f"Loading Whisper model: {WHISPER_MODEL}...")
-      _model = WhisperModel(
-        WHISPER_MODEL,
-        device="cpu",
-        compute_type="int8"
-      )
-      print("Whisper Model loaded.")  
-    
-    return _model
+WHISPER_API_URL = os.getenv("WHISPER_API_URL")
+MAX_WORKERS = 3  # 3 parallel uploads → GPU queues them
 
 
-# def transcribe_chunk(chunk_path: str, translate: bool = True):
+def transcribe_chunk(chunk_path: str, translate: bool = True) -> str:
+    ext = os.path.splitext(chunk_path)[-1]  # .mp3 or .wav
+    mime = "audio/mpeg" if ext == ".mp3" else "audio/wav"
 
-#     with open(chunk_path, "rb") as audio_file:
-
-#         if translate:
-#             result = client.audio.translations.create(
-#                 file=audio_file,
-#                 model="whisper-large-v3"
-#             )
-#         else:
-#             result = client.audio.transcriptions.create(
-#                 file=audio_file,
-#                 model="whisper-large-v3-turbo"
-#             )
-
-#     return result.text
-
-def transcribe_chunk(chunk_path: str, translate: bool = True):
-    model = load_model()
-    task = "translate" if translate else "transcribe"
-    segments, info = model.transcribe(chunk_path, task=task,beam_size=5)
-    transcript = " ".join([segment.text for segment in segments])
-    return transcript
+    with open(chunk_path, "rb") as f:
+        resp = requests.post(
+            f"{WHISPER_API_URL}/transcribe",
+            files={"audio": (os.path.basename(chunk_path), f, mime)},
+            params={"translate": translate},
+            timeout=300,
+        )
+    resp.raise_for_status()
+    return resp.json()["transcript"]
 
 
+def transcribe_all(chunks: list[str], translate: bool = True) -> str:
+    total = len(chunks)
+    print(f"Transcribing {total} chunk(s) with up to {MAX_WORKERS} in parallel...")
+    results = {}
 
-def transcribe_all(chunks: list[str] ,translate: bool= True) -> str:
-   full_transcription = []
-   for i,chunk in enumerate(chunks):
-         print(f"Transcribing chunk {i+1}/{len(chunks)}...")
-         text = transcribe_chunk(chunk,translate=translate)
-         full_transcription.append(text)
-         
-   print("Transcription completed.")
-   return "\n".join(full_transcription)
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+        future_to_index = {
+            executor.submit(transcribe_chunk, chunk, translate): i
+            for i, chunk in enumerate(chunks)
+        }
+        for future in as_completed(future_to_index):
+            i = future_to_index[future]
+            try:
+                results[i] = future.result()
+                print(f"  ✓ Chunk {i+1}/{total} done")
+            except Exception as e:
+                print(f"  ✗ Chunk {i+1}/{total} failed: {e}")
+                results[i] = ""
 
-
-
+    print("Transcription completed.")
+    return "\n".join(results[i] for i in range(total))

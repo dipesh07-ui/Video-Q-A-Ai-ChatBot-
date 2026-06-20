@@ -1,5 +1,5 @@
 from dotenv import load_dotenv
-from utils.audio_processor import process_input as process_audio
+from utils.audio_processor import process_input as process_audio , cleanup_chunks
 from core.transcriber import transcribe_all
 from core.rag_engine import build_rag_chain, ask_question
 from core.summarizer import summarize, generate_title
@@ -10,6 +10,7 @@ load_dotenv()
 def run_pipeline(source: str)->dict:
     audio_chunks = process_audio(source)
     full_transcript = transcribe_all(audio_chunks)
+    cleanup_chunks(audio_chunks)
     summary_stream = summarize(full_transcript)
     title = generate_title(full_transcript)
     key_questions = extract_key_questions(full_transcript)
