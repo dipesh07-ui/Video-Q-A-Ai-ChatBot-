@@ -1,0 +1,41 @@
+# Python-generated files
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+wheels/
+
+# Virtual environments
+.venv/
+.venv*/
+.python-version
+
+# Tool caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# App secrets and local config
+.env
+.streamlit/
+.vscode/
+
+# Runtime artifacts
+downloads/
+vector_db/
+*_converted.wav
+*_chunk_*.wav
+*.wav
+*.mp3
+*.m4a
+*.mp4
+*.webm
+*.mkv
+*.flac
+*.aac
+*.ogg
+*.sqlite3
+*.db
+*.log
