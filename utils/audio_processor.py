@@ -4,7 +4,9 @@ import os
 from rich import print
 
 DOWNLOAD_DIR = "downloads"
+CHUNK_DIR = os.path.join(DOWNLOAD_DIR, "chunks")
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
+os.makedirs(CHUNK_DIR, exist_ok=True)
 
 def download_audio_from_youtube(url: str) -> str:
     output_path = os.path.join(DOWNLOAD_DIR, "%(title)s.%(ext)s")
@@ -44,7 +46,7 @@ def chunk_audio(wav_path: str , chunk_minutes: int = 10) -> list:
         chunk = audio[start:start + chunk_ms]
         # chunk_path = f"{wav_path}_chunk_{i}.wav"
         # chunk.export(chunk_path, format="wav")
-        chunk_path = os.path.join(f"{base_name}_chunk_{i}.mp3")
+        chunk_path = os.path.join(CHUNK_DIR, f"{base_name}_chunk_{i}.mp3")
         chunk.export(chunk_path, format="mp3", bitrate="64k")
         chunks.append(chunk_path)
     return chunks

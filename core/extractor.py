@@ -32,10 +32,17 @@ def prompt_for_extraction(system_prompt: str, transcript: str) -> str:
     combined_results = [map_chain.invoke({"transcript": chunk}) for chunk in chunks]
     overall_result = "\n".join(combined_results)
 
+    if len(chunks) == 1:
+        return combined_results[0]
+
     overall_summary_prompt = ChatPromptTemplate.from_messages([
-        ("system", 
-        """You are an expert meeting summarizer. Combine these partial summaries 
-            into one final professional meeting summary in bullet points."""),
+        ("system",
+        f"""{system_prompt}
+
+        You are now merging several partial extractions from different segments of the
+        SAME transcript into one final result. Follow the exact same output format and
+        rules described above. Do NOT write a generic summary — only merge, deduplicate,
+        and renumber the items, keeping the original instructions' format."""),
 
         ("human", "{transcript}"),
     ])

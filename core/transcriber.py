@@ -18,6 +18,7 @@ def transcribe_chunk(chunk_path: str, translate: bool = True) -> str:
             files={"audio": (os.path.basename(chunk_path), f, mime)},
             params={"translate": translate},
             timeout=300,
+            headers={"ngrok-skip-browser-warning": "true"},
         )
     resp.raise_for_status()
     return resp.json()["transcript"]
