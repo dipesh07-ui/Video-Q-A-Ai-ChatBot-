@@ -6,31 +6,21 @@ langchain-mistralai
 langchain-huggingface
 mistralai
 groq
-
 # ── Embeddings & Vector Store ────────────────────────────────────────────────
 chromadb
-sentence-transformers
 huggingface-hub
 
 # ── Whisper (local transcription) ────────────────────────────────────────────
 openai-whisper
-torch
-torchaudio
 ffmpeg-python
 pydub
 
 # ── YouTube audio download ───────────────────────────────────────────────────
 yt-dlp
-
-# ── Translation (Hindi → English) ────────────────────────────────────────────
-deep-translator
-
 # ── PDF export ───────────────────────────────────────────────────────────────
 fpdf2
-
 # ── UI ───────────────────────────────────────────────────────────────────────
 streamlit
-
 # ── Utilities ────────────────────────────────────────────────────────────────
 python-dotenv
 requests

@@ -39,3 +39,4 @@ vector_db/
 *.sqlite3
 *.db
 *.log
+cookies.txt

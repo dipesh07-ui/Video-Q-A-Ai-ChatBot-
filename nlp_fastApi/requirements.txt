@@ -1,0 +1,30 @@
+
+fastapi==0.111.0
+uvicorn==0.30.1
+python-dotenv==1.0.1
+requests==2.32.3
+
+# langchain (RAG)
+langchain
+langchain-core
+langchain-community
+langchain-mistralai
+langchain-huggingface==0.3.1
+langchain-chroma
+
+# LLM providers
+mistralai
+groq
+
+# Vector store — lightweight embedding, NO torch needed
+chromadb
+huggingface-hub
+sentence-transformers==5.0.0
+transformers==4.53.2
+torch==2.7.1
+# YouTube download
+yt-dlp
+
+# audio processing (chunking only, no whisper model)
+pydub
+ffmpeg-python

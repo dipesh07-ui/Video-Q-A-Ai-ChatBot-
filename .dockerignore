@@ -1,0 +1,18 @@
+# .dockerignore
+.venv/
+venv/
+__pycache__/
+*.pyc
+.git/
+.gitignore
+downloads/
+downloads/chunks/
+*.wav
+*.mp3
+*.mp4
+.env
+.pytest_cache/
+*.log
+.vscode/
+.idea/
+README.md
